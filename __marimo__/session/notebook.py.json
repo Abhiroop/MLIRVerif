@@ -1,0 +1,276 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.25.1",
+    "script_metadata_hash": null
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "1d0db38904205bec4d6f6f6a1f6cec3e",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "320ba21a356b536f9ea561bec527677f",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "a3706097f681357ef3adf42fd40d8f73",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "86f3549edac854bf6569eab7c5a61411",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"traversing-ir\">Traversing IR</h1></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "9aef8e8b67bb78749a4ba75b76b70811",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"parsing-ir\">Parsing IR</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "b02dc2d1d435914b35717f9a31145e23",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Xref",
+      "code_hash": "1936833399fa9eb76ddffda32bd36b7e",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "2e5f3d8bc810d4847078e15cc8be69a5",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "BYtC",
+      "code_hash": "509998a98da12f2149279eb34f34b92f",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "RGSE",
+      "code_hash": "65879f7da0670599534d2467d70f2631",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"walking-the-ir\">Walking the IR</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Kclp",
+      "code_hash": "3d040a81488bad32b6eb39d3cc80ceee",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">The Operation class exposes a <code>walk</code> function, which lets us visit the IR from top to bottom.</span>\n<span class=\"paragraph\">For example, to get the names of all the operations in our module, we can write a snippet like this:</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "emfo",
+      "code_hash": "1d47a568162dcde5bd7305c7c27790e8",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Hstk",
+      "code_hash": "51e51d244390b8b71f9be874c5f82004",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">These helpers will be useful for the exercises below:</span>\n<span class=\"paragraph\"><code>Operation</code>:</span>\n<ul>\n<li><code>results: Sequence[OpResult]</code></li>\n<li><code>operands: Sequence[SSAValue]</code></li>\n</ul>\n<span class=\"paragraph\"><code>Block</code>:</span>\n<ul>\n<li><code>parent_op: Operation | None</code></li>\n<li><code>args: Sequence[BlockArgument]</code></li>\n</ul>\n<span class=\"paragraph\"><code>SSAValue</code>:</span>\n<ul>\n<li><code>uses: set[Use]</code></li>\n<li><code>owner: Operation | Block</code></li>\n</ul>\n<span class=\"paragraph\"><code>OpResult</code> and <code>BlockArgument</code> are subclasses of <code>SSAValue</code>.</span>\n<span class=\"paragraph\"><code>Use</code>:</span>\n<ul>\n<li><code>operation: Operation</code></li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "nWHF",
+      "code_hash": "460876d03bbac01d00ae0b543ad5a5e0",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"exercises\">Exercises</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "iLit",
+      "code_hash": "92c70306a2196dc631b8f334eed4e894",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">The rest of the notebook is a series of exercises for you to get acquainted with the API of xDSL.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ZHCJ",
+      "code_hash": "880731f55cacf4ed91b9d33ded0f4fc4",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ROlb",
+      "code_hash": "95a0e150d3b077c1b9dbb06ddf14217e",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "qnkX",
+      "code_hash": "5aa8f752590505317b10da85ad9a53f3",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "TqIu",
+      "code_hash": "6b7c9435287e8e98a54a10487eb9056d",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Vxnm",
+      "code_hash": "d945323a624eb48af82df052a7119e6e",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "DnEU",
+      "code_hash": "e869ef7aa9eec197c72e4e710480b678",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ulZA",
+      "code_hash": "86de39736b7d2b58a44097f747d4a1ea",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ecfG",
+      "code_hash": "e3d2cb5f6a393a0ff5532c55b564343a",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Pvdt",
+      "code_hash": "47cd8289d0219b502c713c46cee7112e",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ZBYS",
+      "code_hash": "2c63d0fbae1f262fc7a03a0ba543084c",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"ssa-values\">SSA Values</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "aLJB",
+      "code_hash": "196e29b9791a19af1c09fe69a0214c64",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">SSA values in IR are either defined as results or block arguments.\nIn xDSL, the values have optional name hints, and are numbered in ascending order when printing if the name hint is missing.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "nHfw",
+      "code_hash": "6dfaf4eb3d2236028c96018c4bcc44d2",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "xXTn",
+      "code_hash": "23f1dc18bb7b87da9fe265e32fa83951",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "AjVT",
+      "code_hash": "a7bd6fcf8451a0ab411512b49e50f7b5",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "pHFh",
+      "code_hash": "a00fb699a72a32db8d673ab0ecb8fd9a",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "NCOB",
+      "code_hash": "083eb40259584a94292c8687bacfe4ea",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "aqbW",
+      "code_hash": "2b3e64a6ca8186605fb854cc6e82efd3",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "TRpd",
+      "code_hash": "286adc8c106973de29a096ac8d0823cb",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "TXez",
+      "code_hash": "5ef0814c3304da9c1e3181209b6a609d",
+      "outputs": [],
+      "console": []
+    }
+  ]
+}
