@@ -1,0 +1,199 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.25.1",
+    "script_metadata_hash": null
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "1d0db38904205bec4d6f6f6a1f6cec3e",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "320ba21a356b536f9ea561bec527677f",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "36b3d2cecef9ba6c6e7ab9b4435193fb",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "836b70ff33280d67c6e852e84effc297",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"builders\">Builders</h1></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "ae8612f74c058cd39c06fa4b597d6c37",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">Builders are used to insert new operations in an existing block. While they also exist in MLIR, they work a bit differently in xDSL. In MLIR, builders are used to create operations, while in xDSL builders are used to insert already created operations.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "c6061528f5d914827bc4f8016c4ed481",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"operation-constructors\">Operation Constructors</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Xref",
+      "code_hash": "3be5ae224004d5759e1717715b496ac9",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">In xDSL, ops often define a custom <code>__init__</code> constructor to make operation creation easier.</span>\n<span class=\"paragraph\">For example, here is the API for creating an <code>arith.constant</code> instance:</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "ec5832b2199d8f994e8227c6e10e5726",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "BYtC",
+      "code_hash": "db4689b186ba4e810dfa9de7504149f6",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">Similarly, here is the API for creating an <code>arith.addi</code> instance:</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "RGSE",
+      "code_hash": "29ffe9a7a3cdc8604efc943ca761a619",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Kclp",
+      "code_hash": "0c44ea569d9c03ee62039c3dacce60a6",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">Generally, it is recommended to look at the definition of the operation you would like to create to see the API. Here is the xDSL generated documentation for the <a href=\"https://docs.xdsl.dev/reference/dialects/arith/\" rel=\"noopener noreferrer\" target=\"_blank\"><code>arith</code> dialect</a> and the <a href=\"https://docs.xdsl.dev/reference/dialects/scf/\" rel=\"noopener noreferrer\" target=\"_blank\"><code>scf</code> dialect</a>.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "emfo",
+      "code_hash": "d1e835dc606eb6c9a97d6781835b9ae5",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"using-the-builder\">Using the <code>Builder</code></h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Hstk",
+      "code_hash": "be41ff4e9c4cdb898dcae31635ce8937",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">A <code>Builder</code> insert new operations at a given insertion point (A position before an operation, or at the end of a block). Whenever a builder inserts a new operation, it updates its insertion point to be after the inserted operation.</span>\n<span class=\"paragraph\">The <code>Builder</code> constructor takes a single argument, which is an <code>InsertPoint</code>. An <code>InsertPoint</code> can be created using the static methods <code>before</code>, <code>after</code>, <code>at_start</code>, and <code>at_end</code>.</span>\n<span class=\"paragraph\">Let's look at the following program:</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "nWHF",
+      "code_hash": "37e337c7f7570235c4125db5fa0c83a3",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "iLit",
+      "code_hash": "2e76a7a4904f98a72cc2968e0bffac86",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">The following code inserts the constant <code>3</code> and <code>4</code> in the IR using the builders.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ZHCJ",
+      "code_hash": "a4661444e59560715a5cd2ab1c6674ce",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ROlb",
+      "code_hash": "5c0b4101509ffd251186bd80b4a85197",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "qnkX",
+      "code_hash": "a43fc178aa184fbf82bce60dfa119272",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"small-exercise\">Small exercise</h2>\n<span class=\"paragraph\">As a simple task, insert the program so the operations are read in order <code>0, 1, 2, 3, 4, 5, 6, 7</code></span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "TqIu",
+      "code_hash": "1c3fca43655fdffc6c90bc372c0edb1c",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Vxnm",
+      "code_hash": "ecd3e4326e47686d0138b1f7b281c42e",
+      "outputs": [],
+      "console": []
+    }
+  ]
+}

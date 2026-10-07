@@ -111,14 +111,12 @@ def _():
 
 @app.cell(hide_code=True)
 def _(mo, sum_of_squares_text):
-    mo.md(
-        fr"""
+    mo.md(fr"""
     In this notebook, we'll be looking at the structure of the following module,
     which implements a sum-of-squares function:
 
     {mo.ui.code_editor(sum_of_squares_text, language="javascript", disabled=True)}
-    """
-    )
+    """)
     return
 
 
@@ -380,15 +378,13 @@ def _(sum_of_squares_module):
 
 @app.cell(hide_code=True)
 def _(all_ssa_values, mo):
-    mo.md(
-        fr"""
+    mo.md(fr"""
     Here are all the name hints of SSA values in our module:
 
     ```
     {{{', '.join(sorted(all_ssa_values))}}}
     ```
-    """
-    )
+    """)
     return
 
 
