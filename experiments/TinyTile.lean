@@ -37,7 +37,19 @@ theorem opt_correct (env : String → Tile n) (e : Expr) :
 `before` goes into NVIDIA's C++ pass and `after` comes out. We never look at the C++. -/
 
 /-- Did the C++ produce exactly what our proved `opt` produces? -/
-def check (before after : Expr) : Bool := opt before == after
+def check (before after : Expr) : Bool :=
+  opt before -- this is the Lean optimiser
+  ==
+  after      -- this would be the C++ optimiser
+
+
+-- Like differential testing, this compares two implementations of one pass:
+-- our proved `opt` and NVIDIA's C++. Unlike it, agreement is a proof
+-- (`check_sound`) for every input; disagreement only means "couldn't tell".
+-- Syntactic `==` fails more often as passes get complex (renaming, reordering).
+-- Then: compare up to renaming or a proved normal form, or check a semantic
+-- relation between `before` and `after`, proved sound by a simulation.
+
 
 /-- If the check says yes, the C++ compiler got this program right. -/
 theorem check_sound (env : String → Tile n) (h : check before after = true) :
