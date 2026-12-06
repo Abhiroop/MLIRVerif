@@ -3,6 +3,7 @@
 /-- `tile<n x i1>`: a block of `n` booleans. -/
 abbrev Tile (n : Nat) := Fin n → Bool
 
+-- an intrinsic typed Expr can catch even more bugs
 inductive Expr where
   | var    : String → Expr              -- %p
   | const  : Bool → Expr                -- constant <i1: true>
@@ -85,8 +86,3 @@ def wrong  : Expr := .var "p"
 
 #eval check before after  -- true:  proved correct
 #eval check before wrong  -- false: not proved
-
-/-- Two specific IRs, no antecedent. -/
-theorem before_eq_after (env : String → Tile n) : eval env before = eval env after := by
-  funext i
-  cases h : env "p" i <;> simp [before, after, eval, h]
