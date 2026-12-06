@@ -27,10 +27,28 @@ def opt : Expr → Expr
 
 /-- The compiler correctness theorem.
     This verifies the optimisation pass (modeled in Lean)
+    Equality will require weakening as optimisation get more complex
 -/
-theorem opt_correct (env : String → Tile n) (e : Expr) :
+/- theorem opt_correct (env : String → Tile n) (e : Expr) :
     eval env (opt e) = eval env e := by
   fun_induction opt e <;> simp_all [eval]
+ -/
+
+theorem opt_correct (env : String → Tile n) (e : Expr) :
+    eval env (opt e) = eval env e := by
+  fun_induction opt e with
+  | case1 p ih =>
+    funext i                 -- compare the two tiles element by element
+    simp only [eval, ih]     -- now: eval env p i ^^ true = if eval env p i then false else true
+    cases eval env p i
+    · rfl
+    · rfl
+  | case2 c t f _ ihc iht ihf =>
+    simp only [eval, ihc, iht, ihf]
+  | case3 a b iha ihb =>
+    simp only [eval, iha, ihb]
+  | case4 e _ _ _ =>
+    rfl
 
 /-! ## Connecting to the C++ compiler
 
@@ -39,8 +57,8 @@ theorem opt_correct (env : String → Tile n) (e : Expr) :
 /-- Did the C++ produce exactly what our proved `opt` produces? -/
 def check (before after : Expr) : Bool :=
   opt before -- this is the Lean optimiser
-  ==
-  after      -- this would be the C++ optimiser
+  ==         -- syntactic equality between 2 exprs; decidable
+  after      -- this would be the C++ optimiser output
 
 
 -- Like differential testing, this compares two implementations of one pass:
@@ -53,9 +71,13 @@ def check (before after : Expr) : Bool :=
 
 /-- If the check says yes, the C++ compiler got this program right. -/
 theorem check_sound (env : String → Tile n) (h : check before after = true) :
-    eval env after = eval env before := by
+    eval env after = eval env before := by -- semantic equality
   have h : opt before = after := by simpa [check] using h
   rw [← h, opt_correct]
+
+-- as undefined behaviour gets added the semantic equality becomes
+-- a refinement like eval env before = some v → eval env after = some v
+
 
 def before : Expr := .select (.var "p") (.const false) (.const true)
 def after  : Expr := .xori (.var "p") (.const true)
