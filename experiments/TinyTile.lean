@@ -18,8 +18,11 @@ def eval (env : String → Tile n) : Expr → Tile n
   | .xori a b     => fun i => eval env a i ^^ eval env b i
   | .select c t f => fun i => if eval env c i then eval env t i else eval env f i
 
-/-- The optimisation: our Lean version of NVIDIA's `SelectI1ToNot` rewrite.
-`select p, false, true` becomes `xori p, true`. -/
+/-- The optimisation: our Lean version of MLIR's arith dialect `SelectI1ToNot` rewrite.
+`select p, false, true` becomes `xori p, true`.
+
+https://github.com/llvm/llvm-project/blob/main/mlir/lib/Dialect/Arith/IR/ArithCanonicalization.td#L346-L350
+-/
 def opt : Expr → Expr
   | .select p (.const false) (.const true) => .xori (opt p) (.const true)
   | .select c t f => .select (opt c) (opt t) (opt f)
