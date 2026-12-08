@@ -1,6 +1,6 @@
 /-! Hutton's razor for CUDA Tile IR. -/
 
-/-- `tile<n x i1>`: a block of `n` booleans. -/
+/-- `tile<n x i1>`: a block of `n` booleans. The classic pull array from Gotheburg -/
 abbrev Tile (n : Nat) := Fin n → Bool
 
 -- an intrinsic typed Expr can catch even more bugs
