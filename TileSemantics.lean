@@ -341,50 +341,65 @@ def reduceDim1 {m n : Nat} {α : Type} (f : α → α → α) (e : α) (t : Tile
 
 theorem constant_apply {m n : Nat} {α : Type} (c : α) (i : Fin m) (j : Fin n) :
     (constant c : Tile2 m n α) i j = c := by
-  sorry
+  simp [constant]
 
-theorem ex_one_two : ex 1 2 = 6 := by
-  sorry
+theorem ex_one_two : ex 1 2 = 6 := by decide
 
 /-- `addi` on tiles commutes, because it does at every position. -/
 theorem addiT_comm {n w : Nat} (a b : Tile n (BitVec w)) : addiT a b = addiT b a := by
   funext i
+  unfold addiT
   exact addi_comm (a i) (b i)
 
 theorem addiT2_comm {m n w : Nat} (a b : Tile2 m n (BitVec w)) :
     addiT2 a b = addiT2 b a := by
-  sorry
+  funext i j
+  unfold addiT2
+  exact addi_comm (a i j) (b i j)
 
 /-- cuTile's output above computes `%2 = addi %1, <zeros>`. This says `%2` is just `%1`. -/
 theorem addiT2_zero {m n w : Nat} (t : Tile2 m n (BitVec w)) :
     addiT2 t (constant 0#w) = t := by
-  sorry
+  funext i j
+  unfold addiT2
+  simp [constant]
 
 theorem permute10_permute10 {m n : Nat} {α : Type} (t : Tile2 m n α) :
     permute10 (permute10 t) = t := by
-  sorry
+  funext i j
+  unfold permute10
+  rfl
 
 /-- Transposing before or after an elementwise `addi` gives the same tile. -/
 theorem permute10_addiT2 {m n w : Nat} (a b : Tile2 m n (BitVec w)) :
     permute10 (addiT2 a b) = addiT2 (permute10 a) (permute10 b) := by
-  sorry
+  funext i j
+  simp [permute10, addiT2]
 
 theorem permute10_constant {m n : Nat} {α : Type} (c : α) :
     permute10 (constant c : Tile2 m n α) = constant c := by
-  sorry
+  funext i j
+  simp [permute10, constant]
 
 /-- The tail of a constant tile is a constant tile. Lets `rw` see through `Tile.tail`. -/
 theorem tail_const {n : Nat} {α : Type} (c : α) :
     Tile.tail (fun (_ : Fin (n + 1)) => c) = fun _ => c := rfl
 
 theorem reduceDim1_ex : (reduceDim1 (· + ·) 0 ex).toList = [6, 22] := by
-  sorry
+  unfold reduceDim1
+  simp [reduce, Tile.tail, Tile.toList, ex]
+  decide
 
 theorem reduce_one {w : Nat} (t : Tile 1 (BitVec w)) : reduce addi 0#w t = t 0 := by
-  sorry
+  simp [reduce, addi]
 
+set_option pp.funBinderTypes true in
 theorem reduce_zeros {w n : Nat} : reduce addi 0#w (fun (_ : Fin n) => 0#w) = 0#w := by
-  sorry
+  induction n
+  . simp [reduce]
+  . rename_i n ih
+    simp [reduce, addi, tail_const]
+    apply ih
 
 theorem tail_addiT {n w : Nat} (a b : Tile (n + 1) (BitVec w)) :
     (addiT a b).tail = addiT a.tail b.tail := by
