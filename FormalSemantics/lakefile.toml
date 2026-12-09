@@ -1,0 +1,6 @@
+name = "FormalSemantics"
+version = "0.1.0"
+defaultTargets = ["FormalSemantics"]
+
+[[lean_lib]]
+name = "FormalSemantics"
