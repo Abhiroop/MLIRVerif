@@ -403,15 +403,26 @@ theorem reduce_zeros {w n : Nat} : reduce addi 0#w (fun (_ : Fin n) => 0#w) = 0#
 
 theorem tail_addiT {n w : Nat} (a b : Tile (n + 1) (BitVec w)) :
     (addiT a b).tail = addiT a.tail b.tail := by
-  sorry
+  funext i
+  simp [addiT, Tile.tail]
 
+set_option pp.funBinderTypes true in
 /-- Reducing an elementwise sum gives the sum of the reductions. -/
 theorem reduce_addiT {w n : Nat} (a b : Tile n (BitVec w)) :
     reduce addi 0#w (addiT a b) = addi (reduce addi 0#w a) (reduce addi 0#w b) := by
-  sorry
+  induction n
+  . simp [reduce, addi]
+  . rename_i n ih
+    simp [reduce, addi, addiT, tail_addiT]
+    rw [ih]
+    simp [addi]
+    ac_rfl
 
 /-- The same for `reduce %t dim=1` on a 2-D tile, as in cuTile's output above. -/
 theorem reduceDim1_addiT2 {m n w : Nat} (a b : Tile2 m n (BitVec w)) :
     reduceDim1 addi 0#w (addiT2 a b) =
       addiT (reduceDim1 addi 0#w a) (reduceDim1 addi 0#w b) := by
-  sorry
+  funext i
+  have h := reduce_addiT (a i) (b i)
+  simp [reduceDim1, addiT]
+  exact h
