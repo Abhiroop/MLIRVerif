@@ -4,3 +4,11 @@ An axiomatic memory model for CUDA Tile IR in Lean 4, translated from the
 [Tile IR specification](https://docs.nvidia.com/cuda/tile-ir/13.5/sections/memory_model.html).
 
 Build with `lake build`.
+
+## Important Papers
+
+- [Herding Cats - Modelling, simulation, testing, and data-mining for weak memory - Alglave et al](https://arxiv.org/pdf/1308.6810) - The seminal paper on formal treatment of weak memory models
+- [GPU concurrency: Weak Behaviours and Programming Assumptions - Alglave et al](https://johnwickerson.github.io/papers/gpuconcurrency.pdf)
+- [A Promising Semantics for Relaxed-Memory Concurrency - Kang et al](https://people.mpi-sws.org/~dreyer/papers/promising/paper.pdf) - Operational model for C++ 11's relaxed and release/acquire accesses; no SC accesses
+- [Bridging the Gap between Programming Languages and Hardware Weak Memory Models](https://arxiv.org/pdf/1807.07892) - An intermediate model and Rocq (Coq) proof framework for proving compilation-correctness proofs for weak memory models
+- [Burrow: A Proof Framework for Weak Memory](https://link.springer.com/chapter/10.1007/978-3-032-32526-6_10) - Proof framework in Agda for mechanising weak memory models
