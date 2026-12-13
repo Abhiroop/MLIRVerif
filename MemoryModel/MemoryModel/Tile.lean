@@ -48,6 +48,17 @@ token-ordered operations, program dependencies (i.e. dependencies apparent from 
 data dependency, or address dependency) do not provide ordering between two memory operations." -/
 abbrev Tok := String
 
+/-- A location. An enumeration rather than a string, so that `decide` compares two locations in
+one step. -/
+inductive Loc where
+  | x | y | z | w
+  deriving DecidableEq, Repr
+
+/-- A register: where a load puts the value it reads. An enumeration, like `Loc`. -/
+inductive Reg where
+  | r0 | r1 | r2 | r3 | r4 | r5 | r6 | r7
+  deriving DecidableEq, Repr
+
 /-- The Tile IR statements litmus tests use. Every name is printed with `%` in front. -/
 inductive Stmt where
   /-- `%out = constant <i32: val> : tile<i32>` -/
@@ -57,17 +68,17 @@ inductive Stmt where
   /-- `%out = join_tokens %a, %b, … : token` -/
   | joinTokens (out : Tok) (ins : List Tok)
   /-- `%reg, %out = load_ptr_tko <ord> <scope> %loc token=%tok` -/
-  | load (reg : String) (out : Tok) (ord : MemOrder) (scope : Option MemScope) (loc : String)
+  | load (reg : Reg) (out : Tok) (ord : MemOrder) (scope : Option MemScope) (loc : Loc)
       (tok : Option Tok)
   /-- `%out = store_ptr_tko <ord> <scope> %loc, %val token=%tok` -/
-  | store (out : Tok) (ord : MemOrder) (scope : Option MemScope) (loc : String) (val : String)
+  | store (out : Tok) (ord : MemOrder) (scope : Option MemScope) (loc : Loc) (val : String)
       (tok : Option Tok)
   deriving Repr
 
 /-- A litmus test: its name, its locations, and the statements of each tile block. -/
 structure Litmus where
   name : String
-  locs : List String
+  locs : List Loc
   blocks : List (List Stmt)
 
 /-! ## Checks
@@ -79,16 +90,10 @@ namespace Litmus
 variable (t : Litmus)
 
 /-- The registers the loads write, in statement order. -/
-def regs : List String :=
+def regs : List Reg :=
   t.blocks.flatMap fun stmts => stmts.filterMap fun
     | .load r _ _ _ _ _ => some r
     | _ => none
-
-/-- The position of a location in `locs`. -/
-def locIndex (l : String) : Nat := (t.locs.idxOf? l).getD 0
-
-/-- The position of a register in `regs`. -/
-def regIndex (r : String) : Nat := (t.regs.idxOf? r).getD 0
 
 /-- Each load or store consumes the token produced by the token statement before it. -/
 def blockInOrder : Option Tok → List Stmt → Bool
@@ -133,7 +138,12 @@ def regsDistinct : Bool := t.regs.eraseDups.length == t.regs.length
 def valueOf (stmts : List Stmt) (v : String) : Nat :=
   (stmts.findSome? fun | .constant o n => if o == v then some n else none | _ => none).getD 0
 
-def locName (l : Nat) : String := ["x", "y", "z", "w"].getD l s!"l{l}"
+def _root_.MemoryModel.Loc.name : Loc → String
+  | .x => "x" | .y => "y" | .z => "z" | .w => "w"
+
+def _root_.MemoryModel.Reg.name : Reg → String
+  | .r0 => "r0" | .r1 => "r1" | .r2 => "r2" | .r3 => "r3"
+  | .r4 => "r4" | .r5 => "r5" | .r6 => "r6" | .r7 => "r7"
 
 def _root_.MemoryModel.MemOrder.name : MemOrder → String
   | .weak => "weak" | .relaxed => "relaxed" | .acquire => "acquire"
@@ -153,8 +163,8 @@ def _root_.MemoryModel.Stmt.print : Stmt → String
   | .constant o v => s!"%{o} = constant <i32: {v}> : tile<i32>"
   | .makeToken o => s!"%{o} = make_token : token"
   | .joinTokens o ins => s!"%{o} = join_tokens " ++ ", ".intercalate (ins.map (s!"%{·}")) ++ " : token"
-  | .load r o ord sc l k => s!"%{r}, %{o} = load_ptr_tko {orderStr ord sc} %{l}{tokStr k}"
-  | .store o ord sc l v k => s!"%{o} = store_ptr_tko {orderStr ord sc} %{l}, %{v}{tokStr k}"
+  | .load r o ord sc l k => s!"%{r.name}, %{o} = load_ptr_tko {orderStr ord sc} %{l.name}{tokStr k}"
+  | .store o ord sc l v k => s!"%{o} = store_ptr_tko {orderStr ord sc} %{l.name}, %{v}{tokStr k}"
 
 /-- The test as Tile IR text. Types are omitted. -/
 def print : String :=
@@ -170,21 +180,21 @@ end Litmus
 /-- sb, store buffering (Herding Cats Fig. 14; the Primer's Table 3.3). -/
 def sb : Litmus where
   name := "sb"
-  locs := ["x", "y"]
+  locs := [.x, .y]
   blocks := [
     [.constant "c1" 1,
      .makeToken "t0",
-     .store "t1" .relaxed (some .device) "x" "c1" (some "t0"),
-     .load "r0" "t2" .relaxed (some .device) "y" (some "t1")],
+     .store "t1" .relaxed (some .device) .x "c1" (some "t0"),
+     .load .r0 "t2" .relaxed (some .device) .y (some "t1")],
     [.constant "c1" 1,
      .makeToken "t0",
-     .store "t1" .relaxed (some .device) "y" "c1" (some "t0"),
-     .load "r1" "t2" .relaxed (some .device) "x" (some "t1")]]
+     .store "t1" .relaxed (some .device) .y "c1" (some "t0"),
+     .load .r1 "t2" .relaxed (some .device) .x (some "t1")]]
 
 example : sb.tokensInOrder = true := by decide
 example : sb.valuesDefined = true := by decide
 example : sb.allRelaxedDevice = true := by decide
-example : sb.regs = ["r0", "r1"] := by decide
+example : sb.regs = [.r0, .r1] := by decide
 
 #eval IO.println sb.print
 
@@ -192,16 +202,16 @@ example : sb.regs = ["r0", "r1"] := by decide
 then 1 to `y` (the flag); block 1 reads `y` into `%r0`, then `x` into `%r1`. -/
 def mp : Litmus where
   name := "mp"
-  locs := ["x", "y"]
+  locs := [.x, .y]
   blocks := [
     [.constant "c1" 1,
      .makeToken "t0",
-     .store "t1" .relaxed (some .device) "x" "c1" (some "t0"),
-     .store "t2" .relaxed (some .device) "y" "c1" (some "t1"),
+     .store "t1" .relaxed (some .device) .x "c1" (some "t0"),
+     .store "t2" .relaxed (some .device) .y "c1" (some "t1"),
      ],
     [.makeToken "t0",
-     .load "r0" "t1" .relaxed (some .device) "y" (some "t0"),
-     .load "r1" "t2" .relaxed (some .device) "x" (some "t1")]]
+     .load .r0 "t1" .relaxed (some .device) .y (some "t0"),
+     .load .r1 "t2" .relaxed (some .device) .x (some "t1")]]
 
 #eval IO.println mp.print
 
