@@ -188,7 +188,7 @@ example : sb.regs = ["r0", "r1"] := by decide
 
 #eval IO.println sb.print
 
-/-- Exercise. mp, message passing (Herding Cats Fig. 1): block 0 writes 1 to `x` (the data),
+/-- Message passing (Herding Cats Fig. 1): block 0 writes 1 to `x` (the data),
 then 1 to `y` (the flag); block 1 reads `y` into `%r0`, then `x` into `%r1`. -/
 def mp : Litmus where
   name := "mp"
@@ -205,7 +205,7 @@ def mp : Litmus where
 
 #eval IO.println mp.print
 
-/-- Exercise. mp passes the five checks. -/
+
 theorem mp_shape : mp.tokensInOrder = true ∧ mp.allRelaxedDevice = true ∧
     mp.locsDeclared = true ∧ mp.regsDistinct = true ∧ mp.valuesDefined = true := by decide
 
