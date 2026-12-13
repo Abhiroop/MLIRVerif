@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["cuda-tile[tileiras]"]
 # ///
-"""A kernel using the tile operations of World 3: elementwise addi, constant, permute, reduce.
+"""A kernel using the tile operations elementwise addi, constant, permute, reduce.
 Prints the Tile IR cuTile emits. No GPU needed.
 
 Run it with:  uv run tile_ops.py
