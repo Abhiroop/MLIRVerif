@@ -1,9 +1,19 @@
 # MemoryModel
 
 An axiomatic memory model for CUDA Tile IR in Lean 4, translated from the
-[Tile IR specification](https://docs.nvidia.com/cuda/tile-ir/13.5/sections/memory_model.html).
+[Tile IR specification](https://docs.nvidia.com/cuda/tile-ir/13.5/sections/memory_model.html). 🚧
 
 Build with `lake build`.
+
+To capture the weak memory model of CUDA Tile, we need the formal infrastructure from the Herding Cats paper (see below).
+
+| Math                 | Lean       |
+| -------------------- | -----------|
+| Relations as Props   | [`PRel.lean`](MemoryModel/PRel.lean) 🚧|
+| Decidable Relations  | [`Relations.lean`](MemoryModel/Relations.lean) |
+| Executions           | 🚧         |
+| Candidate Executions | 🚧         |
+
 
 ## Important Papers
 
