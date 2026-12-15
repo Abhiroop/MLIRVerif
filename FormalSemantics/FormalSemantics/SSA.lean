@@ -69,18 +69,18 @@ def ofTile2 {m n : Nat} {α : Type} (t : Tile2 m n α) : ShapedTile [m, n] α :=
 
 /-- A tile of shape `[m, n]` as a rank-2 tile from `Tiles.lean`. -/
 def toTile2 {m n : Nat} {α : Type} (t : ShapedTile [m, n] α) : Tile2 m n α :=
-  sorry
+  fun i => fun j => t ⟨i, j, ()⟩
 
 theorem toTile2_ofTile2 {m n : Nat} {α : Type} (t : Tile2 m n α) :
     toTile2 (ofTile2 t) = t := by
-  sorry
+  unfold toTile2
+  unfold ofTile2
+  rfl
 
 theorem ofTile2_toTile2 {m n : Nat} {α : Type} (t : ShapedTile [m, n] α) :
-    ofTile2 (toTile2 t) = t := by
-  sorry
+    ofTile2 (toTile2 t) = t := by rfl
 
-theorem toList_ofTile2_ex : (ofTile2 ex).toList = [0, 1, 2, 3, 4, 5, 6, 7] := by
-  sorry
+theorem toList_ofTile2_ex : (ofTile2 ex).toList = [0, 1, 2, 3, 4, 5, 6, 7] := by rfl
 
 /-! ## Values and environments -/
 
@@ -98,15 +98,15 @@ inductive Ty where
 /-- `tile<i32>`. -/
 def i32 : Ty := .tile [] (.i 32)
 
-/-- A value carries its type. `int s w t` is a `tile<s x iw>`; `i1` is `w = 1`. -/
+/-- A value carries its type. `intTile s w t` is a `tile<s x iw>`; `i1` is `w = 1`. -/
 inductive Value where
-  | int (s : Shape) (w : Nat) (t : ShapedTile s (BitVec w))
+  | intTile (s : Shape) (w : Nat) (t : ShapedTile s (BitVec w))
 
 def Value.ty : Value → Ty
-  | .int s w _ => .tile s (.i w)
+  | .intTile s w _ => .tile s (.i w)
 
 /-- A rank-0 tile holding `x`. -/
-def Value.scalar (w : Nat) (x : BitVec w) : Value := .int [] w (fun _ => x)
+def Value.scalar (w : Nat) (x : BitVec w) : Value := .intTile [] w (fun _ => x)
 
 theorem Value.ty_scalar (w : Nat) (x : BitVec w) : (Value.scalar w x).ty = .tile [] (.i w) := by
   rfl
@@ -118,7 +118,7 @@ def Ty.toString : Ty → String
 /-- Shows elements read as signed, as MLIR prints them, except `i1`, which shows `0` or `1`. -/
 instance : Repr Value where
   reprPrec v _ := match v with
-    | .int s w t =>
+    | .intTile s w t =>
       let elems := t.toList.map fun x => if w = 1 then (x.toNat : Int) else x.toInt
       let shown := match s with
         | [] => toString (elems.headD 0)
@@ -135,14 +135,22 @@ def Env.empty : Env := fun _ => none
 
 /-- `ρ` with `x` now naming `v`. -/
 def Env.set (ρ : Env) (x : Var) (v : Value) : Env :=
-  sorry
+  fun x' => if x = x' then some v else ρ x'
 
 theorem Env.set_same (ρ : Env) (x : Var) (v : Value) : ρ.set x v x = some v := by
-  sorry
+  unfold Env.set
+  split
+  . rfl
+  . rename_i h_not
+    contradiction
 
 theorem Env.set_other (ρ : Env) (x y : Var) (v : Value) (h : y ≠ x) :
     ρ.set x v y = ρ y := by
-  sorry
+  unfold Env.set
+  split
+  . rename_i h_eq
+    exact (absurd h_eq (by exact h.symm))
+  . rfl
 
 /-! ## Syntax -/
 
@@ -212,7 +220,18 @@ def splitBounds : List Stmt := [
 
 /-- The `for` loop with the splitter off. -/
 def loopOff : Stmt :=
-  sorry
+  ⟨["for"], .for_ false, ["cst_0_i32", "arg6", "cst_1_i32_3", "cst_0_f32"], [
+    ⟨["loopIdx", "iterArg0"], [
+      ⟨["tile", "result_token"], .load_view_tko, ["pview", "loopIdx", "0"], []⟩,
+      ⟨["2"], .cmpi .less_than_or_equal .signed, ["loopIdx", "arg7"], []⟩,
+      ⟨["3"], .if_, ["2"], [
+        ⟨[], [
+          ⟨["4"], .addf, ["iterArg0", "tile"], []⟩,
+          ⟨[], .yield, ["4"], []⟩]⟩,
+        ⟨[], [
+          ⟨["4"], .subf, ["iterArg0", "tile"], []⟩,
+          ⟨[], .yield, ["4"], []⟩]⟩]⟩,
+      ⟨[], .continue_, ["3"], []⟩]⟩]⟩
 
 /-! ## Recursion over nested syntax -/
 
@@ -237,7 +256,7 @@ theorem splitBounds_sizes : Stmt.sizes splitBounds = 5 := by
   rfl
 
 theorem loopOff_size : loopOff.size = 9 := by
-  sorry
+  rfl
 
 /-- The last statement is a terminator. -/
 def endsWithTerminator (body : List Stmt) : Bool :=
@@ -274,7 +293,7 @@ theorem badIf_not_terminated : badIf.terminated = false := by
 
 /-- `v`'s elements, if `v` is a `tile<s x iw>`. -/
 def Value.asInt (s : Shape) (w : Nat) : Value → Except String (ShapedTile s (BitVec w))
-  | .int s' w' t =>
+  | .intTile s' w' t =>
     if h : s' = s ∧ w' = w then
       pure (cast (by rw [h.1, h.2]) t)
     else
@@ -284,19 +303,19 @@ def Value.asInt (s : Shape) (w : Nat) : Value → Except String (ShapedTile s (B
 operand fixes `s` and `w`, and the others must match it. Each element is computed by the
 scalar operation from `Integers.lean` or `Comparisons.lean`. -/
 def evalOp : OpKind → List Value → Except String (List Value)
-  | .constant (.tile s (.i w)) c, [] => pure [.int s w (fun _ => BitVec.ofInt w c)]
-  | .addi, [.int s w a, b] => do
+  | .constant (.tile s (.i w)) c, [] => pure [.intTile s w (fun _ => BitVec.ofInt w c)]
+  | .addi, [.intTile s w a, b] => do
     let b ← b.asInt s w
-    pure [.int s w (fun i => addi (a i) (b i))]
-  | .mini sg, [.int s w a, b] => do
+    pure [.intTile s w (fun i => addi (a i) (b i))]
+  | .mini sg, [.intTile s w a, b] => do
     let b ← b.asInt s w
-    pure [.int s w (fun i => mini sg (a i) (b i))]
-  | .maxi sg, [.int s w a, b] => do
+    pure [.intTile s w (fun i => mini sg (a i) (b i))]
+  | .maxi sg, [.intTile s w a, b] => do
     let b ← b.asInt s w
-    pure [.int s w (fun i => maxi sg (a i) (b i))]
-  | .cmpi p sg, [.int s w a, b] =>
+    pure [.intTile s w (fun i => maxi sg (a i) (b i))]
+  | .cmpi p sg, [.intTile s w a, b] =>
     sorry
-  | .select, [c, .int s w t, f] =>
+  | .select, [c, .intTile s w t, f] =>
     sorry
   | op, _ => throw s!"{repr op}: wrong operands, or not modelled yet"
 

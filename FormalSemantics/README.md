@@ -8,13 +8,13 @@ Build with `lake build`. Currently, no Mathlib dependency (might change).
 
 The [memory model](../MemoryModel) is developed separately from this project and will become a dependency.
 
-| Tile IR                                                         | Lean                                                 |
-| --------------------------------------------------------------- | ---------------------------------------------------- |
-| `tile<i32>`, `constant`, `addi`, in two's complement            | [`Integers.lean`](FormalSemantics/Integers.lean)       |
-| `cmpi`, `mini`, `maxi`, `select`, `xori` on `i1`                | [`Comparisons.lean`](FormalSemantics/Comparisons.lean) |
-| Tiles as functions; elementwise `addi`, `permute`, `reduce`     | [`Tiles.lean`](FormalSemantics/Tiles.lean)             |
-| SSA statements and regions; `eval` for straight-line code       | [`SSA.lean`](FormalSemantics/SSA.lean) 🚧              |
-| Translation validation on cuTile passes                         | 🚧                                                   |
+| Tile IR                                                                       | Lean                                                   |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `tile<i32>`, `constant`, `addi`, in two's complement                          | [`Integers.lean`](FormalSemantics/Integers.lean)       |
+| `cmpi`, `mini`, `maxi`, `select`, `xori` on `i1`                              | [`Comparisons.lean`](FormalSemantics/Comparisons.lean) |
+| Rank-1 and rank-2 tiles as functions; elementwise `addi`, `permute`, `reduce` | [`Tiles.lean`](FormalSemantics/Tiles.lean)             |
+| Tiles of any shape; SSA statements and regions; `eval` for straight-line code | [`SSA.lean`](FormalSemantics/SSA.lean) 🚧               |
+| Translation validation on cuTile passes                                       | 🚧                                                      |
 
 ## Target Theorem
 
