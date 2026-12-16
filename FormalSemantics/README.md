@@ -26,12 +26,13 @@ def validated (p : Program) : Option Program :=
   if refines q (opt p) then some q else none
 
 theorem validated_correct : ∀ (p q : Program) (args : Args),
-    validated p = some q → behaviours q args ⊆ behaviours p args
+    validated p = some q →
+      behaviours TileIRMemoryModel q args ⊆ behaviours TileIRMemoryModel p args
 ```
 
 For every program `p` and all arguments `args`: if `validated p` is defined, every behaviour
 of its result is a behaviour of `p`. A program that can have undefined behaviour on `args`
-has every behaviour.
+has every behaviour. `behaviours M p args` is the set of outcomes `p` can have on `args` under the memory model `M`.
 
 `compilerPass` is a real-world compiler pass. `opt` is the same pass, defined and proved correct in Lean. `refines` is syntactic equality modulo constraints (which might require serious work).
 

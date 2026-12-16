@@ -98,7 +98,14 @@ inductive Ty where
 /-- `tile<i32>`. -/
 def i32 : Ty := .tile [] (.i 32)
 
-/-- A value carries its type. `intTile s w t` is a `tile<s x iw>`; `i1` is `w = 1`. -/
+/-- A value carries its type. `intTile s w t` is a `tile<s x iw>`; `i1` is `w = 1`.
+
+    This is the classic Haskell existential trick: the shape and width are stored
+    in the value instead of appearing in its type.
+    Value is the domain where we will interpret the syntax, so a single type has to
+    hold tiles of every shape and width (Env and List Value need this).
+    (CompCert's `val` plays the same role.)
+-/
 inductive Value where
   | intTile (s : Shape) (w : Nat) (t : ShapedTile s (BitVec w))
 
@@ -266,58 +273,74 @@ def endsWithTerminator (body : List Stmt) : Bool :=
 
 mutual
   /-- Every block inside the statement ends with a terminator, at every depth. -/
-  def Stmt.terminated : Stmt → Bool :=
-    sorry
+  def Stmt.terminated : Stmt → Bool
+    | ⟨_, _, _, rs⟩ => Block.allTerminated rs
 
-  def Block.terminated : Block → Bool :=
-    sorry
+  def Block.terminated : Block → Bool
+    | ⟨_, body⟩ => endsWithTerminator body && Stmt.allTerminated body
 
-  def Stmt.allTerminated : List Stmt → Bool :=
-    sorry
+  def Stmt.allTerminated : List Stmt → Bool
+    | [] => true
+    | s :: ss => s.terminated && Stmt.allTerminated ss
 
-  def Block.allTerminated : List Block → Bool :=
-    sorry
+  def Block.allTerminated : List Block → Bool
+    | [] => true
+    | b :: bs => b.terminated && Block.allTerminated bs
 end
 
 theorem loopOff_terminated : loopOff.terminated = true := by
-  sorry
+  rfl
 
 /-- An `if` whose then-block is missing its `yield`. -/
 def badIf : Stmt :=
   ⟨["3"], .if_, ["2"], [⟨[], [⟨["4"], .addf, ["iterArg0", "tile"], []⟩]⟩]⟩
 
 theorem badIf_not_terminated : badIf.terminated = false := by
-  sorry
+  rfl
 
 /-! ## Operations on values -/
 
 /-- `v`'s elements, if `v` is a `tile<s x iw>`. -/
-def Value.asInt (s : Shape) (w : Nat) : Value → Except String (ShapedTile s (BitVec w))
+def Value.asIntTile (s : Shape) (w : Nat) : Value → Except String (ShapedTile s (BitVec w))
   | .intTile s' w' t =>
-    if h : s' = s ∧ w' = w then
-      pure (cast (by rw [h.1, h.2]) t)
-    else
+    match decEq s' s, decEq w' w with
+    | .isTrue rfl, .isTrue rfl => pure t
+    | _, _ =>
       throw s!"expected {(Ty.tile s (.i w)).toString}, got {(Ty.tile s' (.i w')).toString}"
 
-/-- What an operation computes from its operands' values. The type of the first integer
-operand fixes `s` and `w`, and the others must match it. Each element is computed by the
-scalar operation from `Integers.lean` or `Comparisons.lean`. -/
+-- Scalar semantics comes from `Integers.lean` or `Comparisons.lean`.
+/--
+`%1 = addi %arg7, %cst_1_i32_4` calls `evalOp .addi [.scalar 32 3, .scalar 32 1]` when
+`%arg7` is 3 and `%cst_1_i32_4` is 1.
+
+The operands must agree on shape and width, but a `Value`'s type doesn't show either. So the
+pattern opens one operand, and the others are checked against it:
+
+    | .addi, [.intTile s w a, b] => do   -- `a : ShapedTile s (BitVec w)`, `b : Value`
+      let b ← b.asIntTile s w            -- now `b : ShapedTile s (BitVec w)` too, or an error
+      pure [.intTile s w (fun i => addi (a i) (b i))]
+
+A Tile IR operation might return a collection of values.
+-/
 def evalOp : OpKind → List Value → Except String (List Value)
   | .constant (.tile s (.i w)) c, [] => pure [.intTile s w (fun _ => BitVec.ofInt w c)]
   | .addi, [.intTile s w a, b] => do
-    let b ← b.asInt s w
+    let b ← b.asIntTile s w
     pure [.intTile s w (fun i => addi (a i) (b i))]
   | .mini sg, [.intTile s w a, b] => do
-    let b ← b.asInt s w
+    let b ← b.asIntTile s w
     pure [.intTile s w (fun i => mini sg (a i) (b i))]
   | .maxi sg, [.intTile s w a, b] => do
-    let b ← b.asInt s w
+    let b ← b.asIntTile s w
     pure [.intTile s w (fun i => maxi sg (a i) (b i))]
-  | .cmpi p sg, [.intTile s w a, b] =>
-    sorry
-  | .select, [c, .intTile s w t, f] =>
-    sorry
-  | op, _ => throw s!"{repr op}: wrong operands, or not modelled yet"
+  | .cmpi p sg, [.intTile s w a, b] => do
+    let b ← b.asIntTile s w
+    pure [.intTile s 1 (fun i => BitVec.ofBool (cmpi p sg (a i) (b i)))]
+  | .select, [c, .intTile s w t, f] => do
+    let c ← c.asIntTile s 1
+    let f ← f.asIntTile s w
+    pure [.intTile s w (fun i => select (c i == BitVec.ofBool true) (t i) (f i))]
+  | op, _ => throw s!"{repr op}: no rule for these operands"
 
 theorem evalOp_addi_scalar (x y : I32) :
     evalOp .addi [.scalar 32 x, .scalar 32 y] = .ok [.scalar 32 (addi x y)] := by
@@ -325,18 +348,21 @@ theorem evalOp_addi_scalar (x y : I32) :
 
 /-- Adding an `i32` to an `i1` is an error. -/
 theorem evalOp_addi_mismatch (x : I32) (y : BitVec 1) :
-    (evalOp .addi [.scalar 32 x, .scalar 1 y]).toBool = false := by
+    evalOp .addi [.scalar 32 x, .scalar 1 y]
+      = .error "expected tile<i32>, got tile<i1>" := by
   rfl
 
 theorem evalOp_cmpi_scalar (p : CmpPred) (sg : Signedness) (x y : I32) :
     evalOp (.cmpi p sg) [.scalar 32 x, .scalar 32 y]
       = .ok [.scalar 1 (.ofBool (cmpi p sg x y))] := by
-  sorry
+  rfl
 
 theorem evalOp_select_scalar (c : Bool) (t f : I32) :
     evalOp .select [.scalar 1 (.ofBool c), .scalar 32 t, .scalar 32 f]
       = .ok [.scalar 32 (select c t f)] := by
-  sorry
+    cases c
+    . rfl
+    . rfl
 
 /-! ## Running straight-line code -/
 
@@ -356,7 +382,12 @@ def Env.setAll (ρ : Env) : List Var → List Value → Except String Env
 
 /-- Runs one statement without regions. -/
 def evalStmt (ρ : Env) (st : Stmt) : Except String Env :=
-  sorry
+  match st with
+  | { results, op, operands, regions := [] } => do
+    let operandVals ← ρ.getAll operands      -- ρ(a⃗) = v⃗
+    let resVals     ← evalOp op operandVals  -- δ(op, v⃗) = w⃗
+    ρ.setAll results resVals                 -- ρ[r⃗ ↦ w⃗]
+  | { op, regions := _ :: _, .. } => throw s!"{repr op}: regions aren't modelled yet"
 
 def run (ρ : Env) : List Stmt → Except String Env
   | [] => pure ρ
@@ -371,31 +402,33 @@ def splitEnv (n c : I32) : Env :=
 
 theorem splitBounds_10_3 :
     (do let ρ ← run (splitEnv 10 3) splitBounds; ρ.get "2") = .ok (.scalar 32 4) := by
-  sorry
+  rfl
 
 /-- `%2`, the first loop's upper bound, for every `n` and `c`. -/
 theorem splitBounds_2 (n c : I32) :
     (do let ρ ← run (splitEnv n c) splitBounds; ρ.get "2")
       = .ok (.scalar 32 (mini .signed n (addi c 1))) := by
-  sorry
+  rfl
 
 /-- `%3`, the second loop's lower bound, for every `n` and `c`. -/
 theorem splitBounds_3 (n c : I32) :
     (do let ρ ← run (splitEnv n c) splitBounds; ρ.get "3")
       = .ok (.scalar 32 (maxi .signed 0 (addi c 1))) := by
-  sorry
+  rfl
 
 /-- At `c = intMax` the first loop runs from 0 to `intMin`, so it never runs. -/
 theorem splitBounds_intMax_2 :
     (do let ρ ← run (splitEnv 10 (BitVec.intMax 32)) splitBounds; ρ.get "2")
       = .ok (.scalar 32 (BitVec.intMin 32)) := by
-  sorry
+  rw [splitBounds_2]
+  rfl
 
 /-- And the second loop runs from 0: every iteration takes the `else` branch, although
 `i <= intMax` holds for every `i`. -/
 theorem splitBounds_intMax_3 :
     (do let ρ ← run (splitEnv 10 (BitVec.intMax 32)) splitBounds; ρ.get "3")
       = .ok (.scalar 32 0) := by
-  sorry
+  rw [splitBounds_3]
+  rfl
 
 end TileIR
