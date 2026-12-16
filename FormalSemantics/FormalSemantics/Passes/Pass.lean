@@ -2,8 +2,8 @@ import FormalSemantics.TileIR.Semantics
 
 /-!
 # Passes
-
-What a pass is, when it is correct, and how correct passes compose. Inspired from Compcert:
+Correctness composition.
+Composition of proven correct compiler passes is correct. Inspired from Compcert:
 [`Compiler.v`](https://github.com/AbsInt/CompCert/blob/master/driver/Compiler.v).
 -/
 
@@ -22,6 +22,9 @@ def Pass.andThen (o₁ o₂ : Pass) : Pass := fun p => o₂ (o₁ p)
 
 theorem Pass.andThen_correct {o₁ o₂ : Pass} (h₁ : o₁.Correct) (h₂ : o₂.Correct) :
     (o₁.andThen o₂).Correct := by
-  sorry
+  intro ρ ρ' p h
+  simp [Pass.andThen]
+  have h' := h₁ h
+  exact h₂ h'
 
 end TileIR
