@@ -1,9 +1,6 @@
 ## Compiler Verification
 
-Experiments with compiler verification for TileIR through Lean, SMTs (xDSL).
+Compiler verification for TileIR in Lean.
 
-TileIR's semantics being mechanised in the `FormalSemantics` folder. 🚧
-
-Setting up the infrastructure for a memory model in the `MemoryModel` folder. 🚧
-
-
+- [`FormalSemantics`](FormalSemantics/README.md): TileIR's semantics
+- [`MemoryModel`](MemoryModel/README.md): Memory Model infrastructure and formalisation

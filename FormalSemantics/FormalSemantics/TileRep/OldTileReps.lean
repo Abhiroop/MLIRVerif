@@ -1,21 +1,11 @@
 import FormalSemantics.Integers
+import FormalSemantics.TileRep.ShapedTile
 
 /-!
-# Tiles: `constant`, elementwise `addi`, `permute`, `reduce`
+# Old tile representations
 
-A tile `tile<2x4xi32>` has a fixed shape. We model it as a function from positions to
-elements: `Fin 2 → Fin 4 → I32`. Only ranks 1 and 2 for now.
-
-Spec:
-* `constant`: "the tile is filled with identical values for all elements"
-  (https://docs.nvidia.com/cuda/tile-ir/13.5/sections/operations.html#cuda-tile-constant)
-* `addi`: "addi(x, y)_i = x_i + y_i"
-  (https://docs.nvidia.com/cuda/tile-ir/13.5/sections/operations.html#cuda-tile-addi)
-* `permute`: "This operation logically is a change in the indexing of the tile."
-  (https://docs.nvidia.com/cuda/tile-ir/13.5/sections/operations.html#cuda-tile-permute)
-* `reduce`: "using an associative and commutative function together with an identity value";
-  "the exact evaluation order is implementation-defined".
-  (https://docs.nvidia.com/cuda/tile-ir/13.5/sections/operations.html#cuda-tile-reduce)
+One type per rank: `tile<4xi32>` is `Fin 4 → I32` and `tile<2x4xi32>` is
+`Fin 2 → Fin 4 → I32`. Replaced by `ShapedTile`; nothing else depends on this file.
 
 From cuTile's output (`uv run experiments/tile_ops.py`):
 
@@ -30,7 +20,7 @@ From cuTile's output (`uv run experiments/tile_ops.py`):
     }
 -/
 
-namespace TileIR
+namespace TileIR.OldTileReps
 
 /-- `tile<n x α>`: the element at each of the positions `0, …, n - 1`. -/
 abbrev Tile (n : Nat) (α : Type) := Fin n → α
@@ -47,6 +37,25 @@ def Tile2.toList {m n : Nat} {α : Type} (t : Tile2 m n α) : List (List α) :=
 
 /-- A 2x4 example: row `i`, column `j` holds `4 * i + j`. -/
 def ex : Tile2 2 4 Nat := fun i j => 4 * i.val + j.val
+
+/-- A rank-2 tile as a tile of shape `[m, n]`. -/
+def ofTile2 {m n : Nat} {α : Type} (t : Tile2 m n α) : ShapedTile [m, n] α :=
+  fun ⟨i, j, ()⟩ => t i j
+
+/-- A tile of shape `[m, n]` as a rank-2 tile. -/
+def toTile2 {m n : Nat} {α : Type} (t : ShapedTile [m, n] α) : Tile2 m n α :=
+  fun i => fun j => t ⟨i, j, ()⟩
+
+theorem toTile2_ofTile2 {m n : Nat} {α : Type} (t : Tile2 m n α) :
+    toTile2 (ofTile2 t) = t := by
+  unfold toTile2
+  unfold ofTile2
+  rfl
+
+theorem ofTile2_toTile2 {m n : Nat} {α : Type} (t : ShapedTile [m, n] α) :
+    ofTile2 (toTile2 t) = t := by rfl
+
+theorem toList_ofTile2_ex : (ofTile2 ex).toList = [0, 1, 2, 3, 4, 5, 6, 7] := by rfl
 
 /-- `constant <c> : tile<m x n x α>`
 ([spec](https://docs.nvidia.com/cuda/tile-ir/13.5/sections/operations.html#cuda-tile-constant)) -/
@@ -170,4 +179,4 @@ theorem reduceDim1_addiT2 {m n w : Nat} (a b : Tile2 m n (BitVec w)) :
   simp [reduceDim1, addiT]
   exact h
 
-end TileIR
+end TileIR.OldTileReps

@@ -1,4 +1,13 @@
 import FormalSemantics.Integers
 import FormalSemantics.Comparisons
-import FormalSemantics.Tiles
-import FormalSemantics.SSA
+import FormalSemantics.TileRep.ShapedTile
+import FormalSemantics.TileRep.OldTileReps
+import FormalSemantics.TileOps
+import FormalSemantics.TileIR.SSASyntax
+import FormalSemantics.TileIR.Semantics
+import FormalSemantics.TileIR.Examples
+import FormalSemantics.Passes.Pass
+import FormalSemantics.Passes.Rewrite
+import FormalSemantics.Passes.SelectToNot
+import FormalSemantics.Passes.Opt
+import FormalSemantics.Validation
