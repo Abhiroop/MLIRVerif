@@ -12,6 +12,9 @@ namespace TileIR
 /-- A pass over straight-line code. -/
 abbrev Pass := List Stmt → List Stmt
 
+-- The below is provisional; it expresses correctness through the equality of the
+-- environment. CompCert describes how a statement ends by an outcome
+-- and compares programs by their behaviours, which include memory.
 /-- If a program runs, its output runs and gives the same environment. The environments are
 equal, so a pass that removes dead code is not `Correct` in this sense. -/
 def Pass.Correct (o : Pass) : Prop :=
