@@ -22,9 +22,13 @@ def Pass.andThen (o₁ o₂ : Pass) : Pass := fun p => o₂ (o₁ p)
 
 theorem Pass.andThen_correct {o₁ o₂ : Pass} (h₁ : o₁.Correct) (h₂ : o₂.Correct) :
     (o₁.andThen o₂).Correct := by
-  intro ρ ρ' p h
-  simp [Pass.andThen]
-  have h' := h₁ h
-  exact h₂ h'
+  unfold Pass.Correct
+  intro ρ ρ' p
+  unfold Pass.andThen
+  intro h
+  have h'  := @h₁ ρ ρ' p h
+  have h'' := @h₂ ρ ρ' (o₁ p) h'
+  exact h''
+
 
 end TileIR
