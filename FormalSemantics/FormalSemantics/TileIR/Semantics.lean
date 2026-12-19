@@ -139,13 +139,15 @@ theorem evalOp_select_scalar (c : Bool) (t f : I32) :
 
 theorem xori_ofBool (a b : Bool) :
     BitVec.ofBool a ^^^ BitVec.ofBool b = .ofBool (xori a b) := by
-  sorry
+  simp
+  rfl
 
 /-- `evalOp`'s bitwise `xori` agrees with `xori` from `Comparisons.lean`. -/
 theorem evalOp_xori_scalar (a b : Bool) :
     evalOp .xori [.scalar 1 (.ofBool a), .scalar 1 (.ofBool b)]
       = .ok [.scalar 1 (.ofBool (xori a b))] := by
-  sorry
+  rw [←xori_ofBool]
+  rfl
 
 /-! ## Running straight-line code -/
 
@@ -180,7 +182,8 @@ def run (ρ : Env) : List Stmt → Except String Env
 
 /-! ## Taking a successful run apart -/
 
-/-- CompCert's [`bind_inversion`](https://github.com/AbsInt/CompCert/blob/master/common/Errors.v). -/
+/-- If `e >>= f` succeeds, so did `e`, and `f` succeeded on its result. This is CompCert's
+[`bind_inversion`](https://github.com/AbsInt/CompCert/blob/master/common/Errors.v). -/
 theorem bind_ok {ε α β : Type} {e : Except ε α} {f : α → Except ε β} {b : β}
     (h : (e >>= f) = .ok b) : ∃ a, e = .ok a ∧ f a = .ok b := by
   cases e with
@@ -242,11 +245,12 @@ theorem Env.setAll_other {ρ ρ' : Env} {xs : List Var} {vs : List Value} {y : V
       rw [ih h hy.2]
       exact Env.set_other ρ x y v hy.1
 
+/-- If a statement runs, its operands had values, its operation gave results, and the results
+could be named. -/
 theorem evalStmt_ok {ρ ρ' : Env} {rs : List Var} {op : OpKind} {xs : List Var}
     (h : evalStmt ρ ⟨rs, op, xs, []⟩ = .ok ρ') :
     ∃ vs ws, ρ.getAll xs = .ok vs ∧ evalOp op vs = .ok ws ∧ ρ.setAll rs ws = .ok ρ' := by
   sorry
-
 /-- Running a statement only changes the names it defines. -/
 theorem evalStmt_other {ρ ρ' : Env} {st : Stmt} {y : Var}
     (h : evalStmt ρ st = .ok ρ') (hy : y ∉ st.results) : ρ' y = ρ y := by
