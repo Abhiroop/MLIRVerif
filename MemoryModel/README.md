@@ -24,3 +24,4 @@ To capture the weak memory model of CUDA Tile, we need the formal infrastructure
 - [Burrow: A Proof Framework for Weak Memory](https://link.springer.com/chapter/10.1007/978-3-032-32526-6_10) - Proof framework in Agda for mechanising weak memory models
 - [A Formal Analysis of the NVIDIA PTX Memory Consistency Model - Lustig et al](https://d1qx31qr3h6wln.cloudfront.net/publications/ASPLOS_2019_PTXMemoryModel.pdf)
 - [Beyond the Fence: Sound Compilation for GPU and Heterogeneous CPU+GPU Systems - Sprokholt et al](https://users.cs.utah.edu/~vijay/papers/asplos27a.pdf)
+- [CompCertTSO: A Verified Compiler for Relaxed-Memory Concurrency - Sevcik et al](https://www.cl.cam.ac.uk/~pes20/CompCertTSO/doc/paper-long.pdf) - The model compiler that I am using
