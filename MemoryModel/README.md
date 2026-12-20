@@ -18,6 +18,7 @@ To capture the weak memory model of CUDA Tile, we need the formal infrastructure
 ## Important Papers
 
 - [Herding Cats - Modelling, simulation, testing, and data-mining for weak memory - Alglave et al](https://arxiv.org/pdf/1308.6810) - The seminal paper on formal treatment of weak memory models
+- [Syntax and semantics of the weak consistency model specification language cat - Alglave et al](https://arxiv.org/pdf/1608.07531) - The specification language that I am modeling
 - [GPU concurrency: Weak Behaviours and Programming Assumptions - Alglave et al](https://johnwickerson.github.io/papers/gpuconcurrency.pdf)
 - [A Promising Semantics for Relaxed-Memory Concurrency - Kang et al](https://people.mpi-sws.org/~dreyer/papers/promising/paper.pdf) - Operational model for C++ 11's relaxed and release/acquire accesses; no SC accesses
 - [Bridging the Gap between Programming Languages and Hardware Weak Memory Models](https://arxiv.org/pdf/1807.07892) - An intermediate model and Rocq (Coq) proof framework for proving compilation-correctness proofs for weak memory models
