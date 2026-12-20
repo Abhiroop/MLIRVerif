@@ -122,4 +122,10 @@ example : (Rel.diff (Rel.plus chain) chain).pairs = [(0, 2)] := by decide
 example : Rel.acyclic chain = true := by decide
 example : Rel.acyclic cycle3 = false := by decide
 
+-- `r+` of "next number" on the first six numbers is exactly `<`. `PRel.lean` proves the same
+-- for all numbers (`plus_followedBy_iff`).
+example : ∀ x y : Fin 6,
+    (Rel.plus (Rel.ofFn fun x y : Fin 6 => y.val == x.val + 1)).mem x y = decide (x.val < y.val) := by
+  decide
+
 end MemoryModel
