@@ -9,7 +9,7 @@ To capture the weak memory model of CUDA Tile, we need the formal infrastructure
 
 | Math                 | Lean       |
 | -------------------- | -----------|
-| Relations as Props   | [`PRel.lean`](MemoryModel/PRel.lean) 🚧|
+| Relations as Props   | [`PRel.lean`](MemoryModel/PRel.lean) |
 | Decidable Relations  | [`Relations.lean`](MemoryModel/Relations.lean) |
 | Executions           | 🚧         |
 | Candidate Executions | 🚧         |
