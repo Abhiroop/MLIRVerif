@@ -25,14 +25,32 @@ consistency model specification language cat*, 2016, §3.1.6. Here are their nam
 The checks are those of §3.2.1: `irreflexive r`, `acyclic r` (cat's shorthand for
 `irreflexive r+`), and `empty r`.
 
-Encoding choice: row `x` of a relation is a natural number whose bit `y` is set exactly when
-`(x, y)` is in the relation. Lean's kernel computes with natural numbers quickly, so a litmus
-test is checked by `decide` in seconds. Transitive closure uses Warshall's algorithm.
+**Encoding.** A relation on `n` events is an `n × n` grid of yes/no answers: row `x`,
+column `y` says whether `x → y` is an edge. Here is the relation on six events with the two
+edges `0 → 5` and `4 → 3`, which `Executions.lean` meets again as `rf` of one run of sb:
+
+```text
+            to y:  0  1  2  3  4  5      row as a number
+from x = 0         .  .  .  .  .  X      2^5 = 32
+from x = 1         .  .  .  .  .  .      0
+from x = 2         .  .  .  .  .  .      0
+from x = 3         .  .  .  .  .  .      0
+from x = 4         .  .  .  X  .  .      2^3 = 8
+from x = 5         .  .  .  .  .  .      0
+```
+
+`Rel` stores each row as one natural number, with bit `y` set exactly when `x → y` is an
+edge, so this relation is `⟨[32, 0, 0, 0, 8, 0]⟩`. A check such as `acyclic r` returns a
+`Bool`, and `decide` proves that it returns `true` by having Lean's kernel compute it. The
+kernel has built-in arithmetic on natural numbers, including bitwise and, or and shifts, so
+a row operation is one step and a litmus test is checked in seconds. Transitive closure
+uses Warshall's algorithm.
 -/
 
 namespace MemoryModel
 
-/-- A relation on the events `0, …, n-1`. Encoding: one bitmask per row. -/
+/-- A relation on the events `0, …, n-1`. Row `x` is a number whose bit `y` is set exactly
+when `x → y` is an edge (see the module comment). -/
 structure Rel (n : Nat) where
   rows : List Nat
   deriving DecidableEq, Repr
