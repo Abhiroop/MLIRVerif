@@ -89,37 +89,41 @@ def transitive (r : Rel n) : Bool := Rel.sub (Rel.seq r r) r
 
 /-- po: a total order over the events of each thread, relating no events of different
 threads and no initial writes. -/
-def poWf : Bool :=
-  Rel.irreflexive X.po && transitive X.po &&
-  (List.finRange n).all fun x => (List.finRange n).all fun y =>
-    let a := X.ev x
-    let b := X.ev y
-    (!X.po.mem x y || (!a.init && !b.init && a.tid == b.tid)) &&
-    (a.init || b.init || a.tid != b.tid || x == y || X.po.mem x y || X.po.mem y x)
+def poWf : Prop :=
+  Rel.irreflexive X.po ∧ transitive X.po ∧
+  (∀ x y : Fin n, X.po.mem x y →
+      ¬ (X.ev x).init ∧ ¬ (X.ev y).init ∧ (X.ev x).tid = (X.ev y).tid) ∧
+  (∀ x y : Fin n, ¬ (X.ev x).init → ¬ (X.ev y).init → (X.ev x).tid = (X.ev y).tid → x ≠ y →
+      X.po.mem x y ∨ X.po.mem y x)
+
+instance : Decidable X.poWf := by unfold poWf; infer_instance
 
 /-- rf: every pair goes from a write to a read of the same location and value, and every read
 reads from exactly one write. -/
-def rfWf : Bool :=
-  (List.finRange n).all fun r =>
-    (List.finRange n).all (fun w =>
-      !X.rf.mem w r ||
-        ((X.ev w).isW && (X.ev r).isR && (X.ev w).loc == (X.ev r).loc &&
-          (X.ev w).val == (X.ev r).val)) &&
-    (!(X.ev r).isR || ((List.finRange n).filter fun w => X.rf.mem w r).length == 1)
+def rfWf : Prop :=
+  (∀ w r : Fin n, X.rf.mem w r →
+      (X.ev w).isW ∧ (X.ev r).isR ∧ (X.ev w).loc = (X.ev r).loc ∧ (X.ev w).val = (X.ev r).val) ∧
+  (∀ r : Fin n, (X.ev r).isR → ∃ w, X.rf.mem w r ∧ ∀ w' : Fin n, X.rf.mem w' r → w' = w)
+
+instance : Decidable X.rfWf := by unfold rfWf; infer_instance
+
+/-- Events `x` and `y` are writes to the same location. -/
+abbrev sameLocWrites (x y : Fin n) : Prop :=
+  (X.ev x).isW ∧ (X.ev y).isW ∧ (X.ev x).loc = (X.ev y).loc
 
 /-- co: a total order over the writes to each location, with the initial write first. -/
-def coWf : Bool :=
-  Rel.irreflexive X.co && transitive X.co &&
-  (List.finRange n).all fun x => (List.finRange n).all fun y =>
-    let a := X.ev x
-    let b := X.ev y
-    let sameLocWrites := a.isW && b.isW && a.loc == b.loc
-    (!X.co.mem x y || sameLocWrites) &&
-    (!sameLocWrites || x == y || X.co.mem x y || X.co.mem y x) &&
-    (!(sameLocWrites && a.init && !b.init) || X.co.mem x y)
+def coWf : Prop :=
+  Rel.irreflexive X.co ∧ transitive X.co ∧
+  (∀ x y : Fin n, X.co.mem x y → X.sameLocWrites x y) ∧
+  (∀ x y : Fin n, X.sameLocWrites x y → x ≠ y → X.co.mem x y ∨ X.co.mem y x) ∧
+  (∀ x y : Fin n, X.sameLocWrites x y → (X.ev x).init → ¬ (X.ev y).init → X.co.mem x y)
+
+instance : Decidable X.coWf := by unfold coWf; infer_instance
 
 /-- The execution satisfies the conditions of §4.1. -/
-def wf : Bool := X.poWf && X.rfWf && X.coWf
+def wf : Prop := X.poWf ∧ X.rfWf ∧ X.coWf
+
+instance : Decidable X.wf := by unfold wf; infer_instance
 
 end Execution
 
