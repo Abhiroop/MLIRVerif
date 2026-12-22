@@ -43,6 +43,8 @@ def validated (p : Program) : Option Program :=
 theorem validated_correct : ∀ (p q : Program) (args : Args),
     validated p = some q →
       behaviours TileIRMemoryModel q args ⊆ behaviours TileIRMemoryModel p args
+
+-- Several auxillary lemmas are required to rule out vacuous cases
 ```
 
 For every program `p` and all arguments `args`: if `validated p` is defined, every behaviour
@@ -62,7 +64,7 @@ has every behaviour. `behaviours M p args` is the set of outcomes `p` can have o
 | SSA statements                                                                                  | [`TileIR/SSASyntax.lean`](FormalSemantics/TileIR/SSASyntax.lean)        |
 | Evaluator for straight-line integer code                                                        | [`TileIR/Semantics.lean`](FormalSemantics/TileIR/Semantics.lean) 🚧     |
 | cuTile's loop splitter: the bounds it computes                                                  | [`TileIR/Examples.lean`](FormalSemantics/TileIR/Examples.lean)          |
-| Compiler passes, and composing them                                                             | [`Passes/Pass.lean`](FormalSemantics/Passes/Pass.lean) 🚧               |
+| Compiler passes, and composing them                                                             | [`Passes/Pass.lean`](FormalSemantics/Passes/Pass.lean)                  |
 | Correctness of a pass by its outcome and memory, instead of its environment                     | [`Passes/Pass.lean`](FormalSemantics/Passes/Pass.lean) 🚧               |
 | Rewriting a program with a rule                                                                 | [`Passes/Rewrite.lean`](FormalSemantics/Passes/Rewrite.lean) 🚧         |
 | `select` → `xori`, a rewrite rule from cuda-tile                                                | [`Passes/SelectToNot.lean`](FormalSemantics/Passes/SelectToNot.lean) 🚧 |
